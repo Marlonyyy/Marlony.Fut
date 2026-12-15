@@ -373,8 +373,6 @@
         /* =========================================================
            EFEITOS SUTIS DO MINI PLACAR (LUZ POR TRÁS + ÚLTIMO GOL)
            ========================================================= */
-
-        /* Luz sutil passando atrás do retângulo do jogo ao vivo com gol */
         @keyframes goalBackLightSweep {
             0% {
                 transform: translateX(-125%);
@@ -426,7 +424,6 @@
             animation: goalBackLightSweep 4.6s cubic-bezier(0.35, 0, 0.25, 1) infinite;
         }
 
-        /* Transição dos números do placar aparecendo ao entrar na página */
         @keyframes scoreNumberEnter {
             0% {
                 opacity: 0;
@@ -438,7 +435,6 @@
             }
         }
 
-        /* Número do clube que fez o último gol: dá uma expandida suave e volta */
         @keyframes lastGoalNumberExpand {
             0% {
                 opacity: 0;
@@ -467,7 +463,6 @@
             animation: lastGoalNumberExpand 0.9s cubic-bezier(0.22, 1.32, 0.36, 1) both;
         }
 
-        /* Logo do clube que fez o último gol no jogo ao vivo cresce suavemente */
         @keyframes lastGoalCrestGrow {
             0% {
                 transform: scale(1);
@@ -481,6 +476,45 @@
             animation: lastGoalCrestGrow 0.65s cubic-bezier(0.34, 1.45, 0.64, 1) forwards;
             box-shadow: 0 0 18px rgba(var(--team-rgb, 255, 255, 255), 0.38);
             border-color: rgba(var(--team-rgb, 255, 255, 255), 0.65) !important;
+        }
+
+        /* =========================================================
+           ANIMAÇÃO DA TABELA (SUBIDA E DESCIDA DOS TIMES)
+           ========================================================= */
+        #corpo-tabela-classificacao tr {
+            position: relative;
+            will-change: transform;
+        }
+
+        #corpo-tabela-classificacao tr.row-climbing {
+            z-index: 20;
+            background-color: rgba(126, 200, 163, 0.14);
+            box-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.55);
+        }
+
+        #corpo-tabela-classificacao tr.row-dropping {
+            z-index: 5;
+            background-color: rgba(232, 141, 103, 0.08);
+        }
+
+        @keyframes badgeArrowPop {
+            0% {
+                opacity: 0;
+                transform: scale(0.4) translateY(4px);
+            }
+            65% {
+                opacity: 1;
+                transform: scale(1.22) translateY(-1px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .arrow-pop-in {
+            display: inline-block;
+            animation: badgeArrowPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         }
 
         /* =========================================================
@@ -673,7 +707,7 @@
          - logo: caminho da sua imagem (ex: "logos/flamengo.png") ou link direto
                  (a cor da luz no placar é pega automaticamente da imagem do logo!)
          - cor: cor reserva caso a imagem ainda não exista
-         - pos-anterior: posição na rodada anterior (gera ▲ se subiu, ▼ se desceu, e o som ao abrir!)
+         - pos-anterior: posição na rodada anterior (gera ▲ se subiu, ▼ se desceu, e anima ao entrar na Tabela!)
     -->
     <div id="cadastro-times" class="hidden"
          data-titulo-campeonato="Copa Marlony 2026"
@@ -791,14 +825,16 @@
          ========================================================================= -->
     <header id="glass-header" class="sticky top-0 z-40 pt-3.5 pb-2.5 px-3 sm:px-6 pointer-events-none">
         <div class="max-w-5xl mx-auto flex flex-nowrap items-center justify-between gap-2.5">
-            <!-- Pílula Logo -->
+            <!-- Pílula Logo (Bola branca com fundo verde) -->
             <button id="brand-pill" type="button" data-slide="0" class="nav-pill g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5 shrink-0">
-                <span class="w-7 h-7 shrink-0 rounded-full bg-g-terracotta text-[#16191E] flex items-center justify-center">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+                <span class="w-7 h-7 shrink-0 rounded-full bg-[#16A34A] text-white flex items-center justify-center shadow-sm border border-white/25">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
+                        <circle cx="12" cy="12" r="9.5" fill="#FFFFFF"/>
+                        <polygon points="12,8.2 15.4,10.7 14.1,14.7 9.9,14.7 8.6,10.7" fill="#16A34A"/>
+                        <path d="M12 8.2V3.2M15.4 10.7l4.6-1.5M14.1 14.7l2.9 4M9.9 14.7l-2.9 4M8.6 10.7L4 9.2" stroke="#16A34A" stroke-width="1.5" stroke-linecap="round"/>
                     </svg>
                 </span>
-                <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap">Marlony<span class="text-g-terracotta">.fut</span></span>
+                <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap">Marlony<span class="text-emerald-400">.fut</span></span>
             </button>
 
             <!-- Navegação (Topo no PC / Dock Centralizado no Celular) -->
@@ -962,13 +998,11 @@
         const isTelaCelular = () => window.innerWidth < 768;
 
         // =========================================================
-        // 1. SOM ESTILO MARIO COMENDO COGUMELO (TOCA SÓ 1 VEZ AO ABRIR)
+        // 1. SOM ESTILO MARIO COMENDO COGUMELO (1x AO ACESSAR A TABELA)
         // =========================================================
-        let somCogumeloJaTocou = false;
+        let tabelaJaVisitadaNestaPagina = false;
 
         function tocarSomMarioCogumelo() {
-            if (somCogumeloJaTocou) return;
-
             try {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
                 if (!AudioContextClass) return;
@@ -976,10 +1010,6 @@
                 const ctx = new AudioContextClass();
 
                 const executarNotas = () => {
-                    if (somCogumeloJaTocou) return;
-                    somCogumeloJaTocou = true;
-
-                    // Sequência clássica de Power-Up (Mario comendo cogumelo)
                     const notas = [
                         523.25, 392.00, 523.25, 659.25, 783.99, 1046.50, 783.99,
                         415.30, 311.13, 415.30, 523.25, 622.25, 830.61, 622.25,
@@ -1015,23 +1045,8 @@
                     executarNotas();
                 } else {
                     ctx.resume().then(() => {
-                        if (ctx.state === 'running') executarNotas();
+                        executarNotas();
                     }).catch(() => {});
-
-                    // Caso o navegador exija um primeiro toque na tela para liberar áudio
-                    const liberarNoPrimeiroToque = () => {
-                        if (somCogumeloJaTocou) return;
-                        ctx.resume().then(() => {
-                            executarNotas();
-                        }).catch(() => {});
-                        ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
-                            window.removeEventListener(ev, liberarNoPrimeiroToque);
-                        });
-                    };
-
-                    ['pointerdown', 'touchstart', 'keydown'].forEach(ev => {
-                        window.addEventListener(ev, liberarNoPrimeiroToque, { once: true, passive: true });
-                    });
                 }
             } catch (e) {
                 // Ignora caso o dispositivo não suporte Web Audio
@@ -1092,13 +1107,11 @@
                             const min = Math.min(r, g, b);
                             const saturacao = max === 0 ? 0 : (max - min) / max;
 
-                            // Agrupa cores próximas
                             const qr = Math.round(r / 24) * 24;
                             const qg = Math.round(g / 24) * 24;
                             const qb = Math.round(b / 24) * 24;
                             const chave = `${Math.min(255, qr)}, ${Math.min(255, qg)}, ${Math.min(255, qb)}`;
 
-                            // Prioriza cores vibrantes do escudo em vez de fundo branco/preto
                             const peso = 1 + saturacao * 6;
                             baldes[chave] = (baldes[chave] || 0) + peso;
 
@@ -1113,7 +1126,7 @@
                             if (onCorPronta) onCorPronta(melhorChave);
                         }
                     } catch (err) {
-                        // Se o servidor externo bloquear leitura de pixel, mantém a cor reserva
+                        // Mantém cor reserva caso imagem externa bloqueie leitura de pixel
                     }
                 };
 
@@ -1195,7 +1208,6 @@
 
                 timesMap[id] = timeObj;
 
-                // Extrai cor real da imagem personalizada do logo e atualiza os cartões
                 extrairCorDaImagemLogo(timeObj, (novaRgb) => {
                     document.querySelectorAll(`[data-glow-team="${id}"]`).forEach(elGlow => {
                         elGlow.style.setProperty('--team-rgb', novaRgb);
@@ -1215,7 +1227,6 @@
                 const golsFora = parseInt(el.dataset.golsFora || '0', 10);
                 let ultimoGol = (el.dataset.ultimoGol || '').trim().toLowerCase();
 
-                // Se houver gol no jogo e ultimo-gol não foi preenchido, infere automaticamente
                 if (!ultimoGol && (golsCasa > 0 || golsFora > 0)) {
                     ultimoGol = golsCasa >= golsFora ? 'casa' : 'fora';
                 }
@@ -1321,13 +1332,11 @@
                 const encerrado = jogo.status === 'encerrado';
                 const totalGols = jogo.golsCasa + jogo.golsFora;
 
-                // Efeitos ativos SOMENTE enquanto o jogo está ao vivo e tem 1+ gol
                 const efeitoGolAtivo = aoVivo && totalGols >= 1;
                 const ultimoGolCasa = efeitoGolAtivo && jogo.ultimoGol === 'casa';
                 const ultimoGolFora = efeitoGolAtivo && jogo.ultimoGol === 'fora';
                 const timeDaLuz = ultimoGolFora ? fora : casa;
 
-                // Badge minimalista (sem relógios/tempos)
                 let statusBadge = '';
                 if (aoVivo) {
                     statusBadge = `
@@ -1369,7 +1378,6 @@
                              class="mobile-card-compact g-enter g-press liquid-glass rounded-[22px] p-4 sm:p-5 border-2 border-g-outline hover:border-white/25 relative">
 
                         ${efeitoGolAtivo ? `
-                            <!-- Luz passando atrás do retângulo com a cor do logo do time -->
                             <div data-glow-team="${timeDaLuz.id}"
                                  style="--team-rgb: ${timeDaLuz.rgbCor};"
                                  class="goal-backlight-track">
@@ -1384,7 +1392,6 @@
                                 ${statusBadge}
                             </div>
 
-                            <!-- Mini Placar -->
                             <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 sm:gap-3">
                                 <!-- Mandante -->
                                 <div class="flex items-center justify-end gap-2.5 min-w-0 text-right">
@@ -1423,13 +1430,16 @@
 
                 let setaHtml = '';
                 if (time.subiuPosicoes > 0) {
-                    setaHtml = `<span class="text-g-sage text-xs font-bold leading-none" title="Subiu ${time.subiuPosicoes}">▲</span>`;
+                    setaHtml = `<span class="table-rank-arrow text-g-sage text-xs font-bold leading-none" title="Subiu ${time.subiuPosicoes}">▲</span>`;
                 } else if (time.desceuPosicoes > 0) {
-                    setaHtml = `<span class="text-g-terracotta text-xs font-bold leading-none" title="Caiu ${time.desceuPosicoes}">▼</span>`;
+                    setaHtml = `<span class="table-rank-arrow text-g-terracotta text-xs font-bold leading-none" title="Caiu ${time.desceuPosicoes}">▼</span>`;
                 }
 
                 return `
-                    <tr class="transition-colors hover:bg-white/[0.03] ${naZona ? 'border-l-[3px] border-l-g-terracotta' : 'border-l-[3px] border-l-transparent'}">
+                    <tr data-team-id="${time.id}"
+                        data-pos-atual="${pos}"
+                        data-pos-anterior="${time.posAnterior}"
+                        class="transition-colors hover:bg-white/[0.03] ${naZona ? 'border-l-[3px] border-l-g-terracotta' : 'border-l-[3px] border-l-transparent'}">
                         <td class="py-5 pl-4 pr-2 sm:pl-6 text-center font-display font-bold">
                             <div class="inline-flex items-center justify-center gap-1.5">
                                 <span class="text-sm sm:text-base ${naZona ? 'text-g-terracottaDark' : 'text-g-text'}">${pos}</span>
@@ -1450,6 +1460,85 @@
                     </tr>
                 `;
             }).join('');
+        }
+
+        // Animação única ao entrar na Tabela (times descendo e time subindo)
+        function animarEntradaUnicaTabela() {
+            if (tabelaJaVisitadaNestaPagina) return;
+            tabelaJaVisitadaNestaPagina = true;
+
+            const houveMudanca = classificacaoAtual.some(t => t.subiuPosicoes > 0 || t.desceuPosicoes > 0);
+            const alguemSubiu = classificacaoAtual.some(t => t.subiuPosicoes > 0);
+
+            if (!houveMudanca) return;
+
+            if (alguemSubiu) {
+                tocarSomMarioCogumelo();
+            }
+
+            const tbody = document.getElementById('corpo-tabela-classificacao');
+            if (!tbody) return;
+
+            const rows = [...tbody.querySelectorAll('tr[data-team-id]')];
+            if (!rows.length) return;
+
+            const rowHeight = rows[0].getBoundingClientRect().height || 76;
+
+            // 1. Posiciona cada linha no lugar onde ela estava antes (sem transição)
+            rows.forEach(row => {
+                const posAtual = parseInt(row.dataset.posAtual, 10);
+                const posAnterior = parseInt(row.dataset.posAnterior, 10);
+                const diff = posAnterior - posAtual; // > 0 subiu, < 0 desceu
+
+                if (diff !== 0) {
+                    const offsetY = diff * rowHeight;
+                    row.style.transition = 'none';
+                    row.style.transform = `translate3d(0, ${offsetY}px, 0)`;
+
+                    if (diff > 0) {
+                        row.classList.add('row-climbing');
+                    } else {
+                        row.classList.add('row-dropping');
+                    }
+                }
+            });
+
+            // Força o navegador aplicar a posição inicial
+            void tbody.offsetHeight;
+
+            // 2. Desliza cada linha suavemente para sua nova posição
+            setTimeout(() => {
+                rows.forEach(row => {
+                    const posAtual = parseInt(row.dataset.posAtual, 10);
+                    const posAnterior = parseInt(row.dataset.posAnterior, 10);
+                    const diff = posAnterior - posAtual;
+
+                    if (diff !== 0) {
+                        if (diff > 0) {
+                            row.style.transition = 'transform 0.92s cubic-bezier(0.22, 1.18, 0.36, 1), background-color 0.8s ease, box-shadow 0.8s ease';
+                            row.style.transform = 'translate3d(0, 0, 0) scale(1.015)';
+                        } else {
+                            row.style.transition = 'transform 0.88s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.8s ease';
+                            row.style.transform = 'translate3d(0, 0, 0)';
+                        }
+
+                        const arrow = row.querySelector('.table-rank-arrow');
+                        if (arrow) {
+                            arrow.classList.remove('arrow-pop-in');
+                            void arrow.offsetWidth;
+                            arrow.classList.add('arrow-pop-in');
+                        }
+                    }
+                });
+
+                // 3. Assenta o destaque suavemente após concluir a subida
+                setTimeout(() => {
+                    rows.forEach(row => {
+                        row.style.transform = 'translate3d(0, 0, 0) scale(1)';
+                        row.classList.remove('row-climbing', 'row-dropping');
+                    });
+                }, 980);
+            }, 150);
         }
 
         function renderizarTimes() {
@@ -1478,17 +1567,12 @@
             `).join('');
         }
 
-        // Inicializa dados do HTML
+        // Inicializa dados do HTML (sem tocar som ao abrir)
         lerDadosDoHTML();
         calcularClassificacao();
         renderizarJogos();
         renderizarTabela();
         renderizarTimes();
-
-        // Toca o som de cogumelo do Mario APENAS UMA VEZ quando abre a página (se algum time subiu)
-        if (classificacaoAtual.some(t => t.subiuPosicoes > 0)) {
-            tocarSomMarioCogumelo();
-        }
 
         // Filtros da aba Jogos
         document.querySelectorAll('#filtros-jogos .filtro-btn').forEach(btn => {
@@ -1770,6 +1854,11 @@
                     }
                 }
             });
+
+            // Dispara o som do Mario e a animação de subida/descida SOMENTE 1x ao entrar na Tabela
+            if (indice === 1) {
+                animarEntradaUnicaTabela();
+            }
 
             if (window.scrollY > 8) {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
