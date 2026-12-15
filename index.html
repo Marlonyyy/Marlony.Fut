@@ -1,0 +1,2006 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placar & Tabela — Marlony.fut</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Poppins', 'Arial', 'sans-serif'],
+                        display: ['Poppins', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        g: {
+                            surface: '#16191E',
+                            card: '#1F242C',
+                            container: '#282E38',
+                            outline: '#3A414E',
+                            text: '#F1F3F4',
+                            subtext: '#A8B0BC',
+                            terracotta: '#E88D67',
+                            terracottaLight: 'rgba(232, 141, 103, 0.16)',
+                            terracottaDark: '#F2A98A',
+                            sage: '#7EC8A3',
+                            sageLight: 'rgba(126, 200, 163, 0.15)',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Mantém a barra de rolagem estável em todas as abas */
+        html {
+            overflow-y: scroll;
+            scrollbar-gutter: stable;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Botões da barra de navegação: boing fluido com largura exata e ícones centralizados */
+        nav .nav-pill {
+            width: 2.5rem;
+            min-width: 2.5rem;
+            height: 2.5rem;
+            padding-left: 0;
+            padding-right: 0;
+            gap: 0;
+            justify-content: center;
+            transition:
+                width 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+                padding-left 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+                padding-right 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+                gap 0.44s cubic-bezier(0.25, 1, 0.5, 1),
+                transform 0.48s cubic-bezier(0.34, 1.38, 0.64, 1),
+                background-color 0.32s ease,
+                border-color 0.32s ease,
+                box-shadow 0.32s ease;
+        }
+
+        nav .nav-pill .nav-static-icon {
+            width: 1rem;
+            height: 1rem;
+            flex-shrink: 0;
+            transition: transform 0.52s cubic-bezier(0.34, 1.45, 0.64, 1);
+        }
+
+        nav .nav-pill .nav-expand-label {
+            display: inline-block;
+            max-width: 0;
+            opacity: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            transform: translateX(-6px);
+            transition:
+                max-width 0.42s cubic-bezier(0.25, 1, 0.5, 1),
+                opacity 0.22s ease,
+                transform 0.4s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        nav .nav-pill.nav-expanded {
+            width: var(--pill-expanded-w, auto);
+            padding-left: 0.875rem;
+            padding-right: 0.95rem;
+            gap: 0.45rem;
+            transition:
+                width 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                padding-left 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                padding-right 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                gap 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                transform 0.52s cubic-bezier(0.34, 1.38, 0.64, 1),
+                background-color 0.32s ease,
+                border-color 0.32s ease,
+                box-shadow 0.32s ease;
+        }
+
+        nav .nav-pill.nav-expanded .nav-static-icon {
+            transform: scale(1.1);
+        }
+
+        nav .nav-pill.nav-expanded .nav-expand-label {
+            max-width: 14rem;
+            opacity: 1;
+            transform: translateX(0);
+            transition:
+                max-width 0.58s cubic-bezier(0.34, 1.38, 0.64, 1),
+                opacity 0.34s ease 0.08s,
+                transform 0.54s cubic-bezier(0.34, 1.35, 0.64, 1) 0.04s;
+        }
+
+        /* Pílula de Marca */
+        #brand-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            position: relative;
+        }
+
+        @keyframes brandTitlePopBoing {
+            0% { transform: scale(0.88); }
+            48% { transform: scale(1.1); }
+            76% { transform: scale(0.97); }
+            100% { transform: scale(1); }
+        }
+
+        #brand-pill-title {
+            display: inline-block;
+            pointer-events: none;
+        }
+
+        #brand-pill-title.brand-title-pop {
+            animation: brandTitlePopBoing 0.58s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .header-nav-group {
+            opacity: 1;
+            transition:
+                opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Setas laterais em Liquid Glass */
+        .page-arrow-btn {
+            transition:
+                opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.45s cubic-bezier(0.34, 1.38, 0.64, 1),
+                border-color 0.25s ease,
+                box-shadow 0.3s ease;
+        }
+
+        .page-arrow-btn:hover:not(.is-disabled) {
+            border-color: rgba(255, 255, 255, 0.42);
+            transform: scale(1.08);
+        }
+
+        .page-arrow-btn.is-disabled {
+            opacity: 0.22;
+            pointer-events: none;
+            transform: scale(0.88);
+        }
+
+        /* =========================================================
+           VIDRO REALISTA (DARK OPTICAL GLASS — DESKTOP)
+           ========================================================= */
+        .liquid-glass {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                165deg,
+                rgba(255, 255, 255, 0.11) 0%,
+                rgba(255, 255, 255, 0.04) 48%,
+                rgba(255, 255, 255, 0.07) 100%
+            );
+            backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
+            -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.08);
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            border-top-color: rgba(255, 255, 255, 0.34);
+            border-bottom-color: rgba(255, 255, 255, 0.22);
+            box-shadow:
+                0 10px 28px -6px rgba(0, 0, 0, 0.65),
+                inset 0 1px 0.5px rgba(255, 255, 255, 0.28),
+                inset 0 -1px 0.5px rgba(255, 255, 255, 0.12);
+        }
+
+        .liquid-glass::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                220px circle at var(--mx, 50%) var(--my, 50%),
+                rgba(255, 255, 255, 0.12) 0%,
+                transparent 65%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+        }
+
+        .liquid-glass.glass-refracting::before {
+            opacity: 1;
+        }
+
+        .liquid-glass::after {
+            content: "";
+            position: absolute;
+            left: 16%;
+            right: 16%;
+            bottom: 0;
+            height: 1.5px;
+            background: linear-gradient(
+                90deg,
+                transparent 0%,
+                rgba(255, 255, 255, 0.45) 50%,
+                transparent 100%
+            );
+            opacity: 0.35;
+            transition: opacity 0.3s ease, left 0.3s ease, right 0.3s ease;
+            pointer-events: none;
+        }
+
+        .liquid-glass:hover::after,
+        .liquid-glass.glass-refracting::after {
+            opacity: 0.85;
+            left: 8%;
+            right: 8%;
+        }
+
+        .liquid-glass-active {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(
+                165deg,
+                rgba(255, 255, 255, 0.22) 0%,
+                rgba(255, 255, 255, 0.12) 100%
+            );
+            backdrop-filter: blur(28px) saturate(200%);
+            -webkit-backdrop-filter: blur(28px) saturate(200%);
+            color: #FFFFFF !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.42);
+            box-shadow:
+                0 10px 26px -6px rgba(0, 0, 0, 0.72),
+                inset 0 1px 1px rgba(255, 255, 255, 0.45);
+        }
+
+        .liquid-glass-active::after {
+            content: "";
+            position: absolute;
+            left: 20%;
+            right: 20%;
+            bottom: 0;
+            height: 2px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.75);
+            pointer-events: none;
+        }
+
+        /* =========================================================
+           FÍSICA DE PRESSIONAR + PUXAR BORDA SEM TIRAR DO LUGAR
+           ========================================================= */
+        .g-press {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            user-select: none;
+            touch-action: pan-y;
+            -webkit-tap-highlight-color: transparent;
+            transition:
+                transform 0.68s cubic-bezier(0.22, 1.12, 0.36, 1),
+                border-radius 0.68s cubic-bezier(0.22, 1.12, 0.36, 1),
+                background-color 0.32s ease,
+                border-color 0.32s ease;
+        }
+
+        @media (min-width: 768px) {
+            .g-press {
+                will-change: transform, border-radius;
+            }
+            nav .nav-pill {
+                will-change: width;
+            }
+            nav .nav-pill .nav-expand-label {
+                will-change: opacity, transform;
+            }
+            #brand-pill-title {
+                will-change: transform;
+            }
+            .nav-letter {
+                will-change: transform;
+            }
+        }
+
+        .g-press.is-dragging {
+            cursor: pointer;
+            transition: none !important;
+        }
+
+        .g-ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: scale(0);
+            animation: gRippleAnim 0.85s cubic-bezier(0.2, 0, 0, 1) forwards;
+            background: rgba(255, 255, 255, 0.14);
+            pointer-events: none;
+        }
+
+        @keyframes gRippleAnim {
+            to {
+                transform: scale(3.2);
+                opacity: 0;
+            }
+        }
+
+        @keyframes gFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .g-enter {
+            animation: gFadeUp 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+        }
+
+        .nav-letter {
+            display: inline-block;
+            transition: transform 0.62s cubic-bezier(0.22, 1.15, 0.36, 1), letter-spacing 0.62s cubic-bezier(0.22, 1.15, 0.36, 1);
+        }
+
+        .nav-letter.letter-pop {
+            transform: scaleX(1.12) scaleY(1.05) translateY(-1px);
+        }
+
+        /* Indicadores de página inferiores com boing (Desktop) */
+        .page-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.28);
+            transition:
+                width 0.48s cubic-bezier(0.34, 1.38, 0.64, 1),
+                background-color 0.32s ease,
+                transform 0.35s cubic-bezier(0.34, 1.38, 0.64, 1);
+            cursor: pointer;
+        }
+
+        .page-dot:hover {
+            background: rgba(255, 255, 255, 0.55);
+            transform: scale(1.15);
+        }
+
+        .page-dot.is-active {
+            width: 26px;
+            background: #E88D67;
+        }
+
+        /* =========================================================
+           ANIMAÇÕES ESPECIAIS DE FUTEBOL (PLACAR, GOL AO VIVO E TABELA)
+           ========================================================= */
+
+        /* 1. Entrada com quique no placar */
+        @keyframes scorePopIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.72) translateY(6px);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(1.08) translateY(-2px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .score-pop {
+            animation: scorePopIn 0.58s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+
+        /* 2. Animação especial quando jogo AO VIVO tem 1 gol ou mais */
+        @keyframes liveGoalBorderPulse {
+            0%, 100% {
+                border-color: rgba(126, 200, 163, 0.45);
+                box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.65), 0 0 0 0 rgba(126, 200, 163, 0.28);
+            }
+            50% {
+                border-color: rgba(126, 200, 163, 0.92);
+                box-shadow: 0 10px 28px -4px rgba(126, 200, 163, 0.22), 0 0 18px 1px rgba(126, 200, 163, 0.3);
+            }
+        }
+
+        @keyframes goalBallBounce {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg) scale(1);
+            }
+            35% {
+                transform: translateY(-4px) rotate(140deg) scale(1.15);
+            }
+            70% {
+                transform: translateY(1px) rotate(280deg) scale(0.95);
+            }
+        }
+
+        @keyframes goalScoreGlow {
+            0%, 100% {
+                transform: scale(1);
+                color: #F1F3F4;
+            }
+            50% {
+                transform: scale(1.09);
+                color: #7EC8A3;
+            }
+        }
+
+        @keyframes goalShimmerSweep {
+            0% {
+                transform: translateX(-120%) skewX(-18deg);
+                opacity: 0;
+            }
+            40% {
+                opacity: 0.45;
+            }
+            100% {
+                transform: translateX(220%) skewX(-18deg);
+                opacity: 0;
+            }
+        }
+
+        .live-goal-card {
+            animation: liveGoalBorderPulse 2.2s ease-in-out infinite;
+        }
+
+        .live-goal-sweep {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 42%;
+            background: linear-gradient(90deg, transparent, rgba(126, 200, 163, 0.16), transparent);
+            pointer-events: none;
+            animation: goalShimmerSweep 3.4s cubic-bezier(0.25, 1, 0.5, 1) infinite;
+        }
+
+        .goal-ball-icon {
+            display: inline-block;
+            animation: goalBallBounce 1.5s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
+        }
+
+        .live-goal-score {
+            display: inline-block;
+            animation: goalScoreGlow 1.9s ease-in-out infinite;
+        }
+
+        /* 3. Animação de SUBIDA na tabela de pontos corridos */
+        @keyframes tableClimbRise {
+            0% {
+                opacity: 0.45;
+                transform: translateY(16px) scale(0.975);
+                background-color: rgba(126, 200, 163, 0.26);
+            }
+            45% {
+                opacity: 1;
+                transform: translateY(-3px) scale(1.012);
+                background-color: rgba(126, 200, 163, 0.22);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                background-color: rgba(126, 200, 163, 0.08);
+            }
+        }
+
+        @keyframes arrowClimbPulse {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-3px);
+            }
+        }
+
+        .rank-up-row {
+            animation: tableClimbRise 0.85s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+            border-left: 3px solid #7EC8A3 !important;
+        }
+
+        .rank-up-arrow {
+            display: inline-flex;
+            animation: arrowClimbPulse 1.3s ease-in-out infinite;
+        }
+
+        /* =========================================================
+           NAVEGAÇÃO LATERAL DESLIZANTE (3 PÁGINAS)
+           ========================================================= */
+        .slides-viewport {
+            overflow: hidden;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+            flex: 1 0 auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .slides-track {
+            display: flex;
+            align-items: flex-start;
+            width: 300%;
+            flex: 1 0 auto;
+            overflow: visible;
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .slide-panel {
+            width: 33.333333%;
+            flex-shrink: 0;
+            overflow: visible;
+            transition: opacity 0.45s ease;
+        }
+
+        .slide-panel.inactive-panel {
+            height: 0;
+            min-height: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            overflow: hidden;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* =========================================================
+           MODO ULTRA OTIMIZADO PARA CELULARES DE 4GB DE RAM (< 768px)
+           ========================================================= */
+        @media (max-width: 767px) {
+            #brand-pill.liquid-glass,
+            .social-pill-btn.liquid-glass,
+            #header-nav-group.liquid-glass {
+                background: rgba(31, 36, 44, 0.86);
+                backdrop-filter: blur(8px);
+                -webkit-backdrop-filter: blur(8px);
+                box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+            }
+
+            .mobile-card-compact.liquid-glass,
+            nav .nav-pill.liquid-glass {
+                background: linear-gradient(
+                    165deg,
+                    rgba(43, 50, 61, 0.94) 0%,
+                    rgba(31, 36, 44, 0.92) 100%
+                );
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+                contain: layout style paint;
+            }
+
+            nav .nav-pill.liquid-glass {
+                background: rgba(255, 255, 255, 0.06);
+                box-shadow: none;
+            }
+
+            nav .nav-pill.liquid-glass-active {
+                background: linear-gradient(
+                    165deg,
+                    rgba(255, 255, 255, 0.24) 0%,
+                    rgba(255, 255, 255, 0.14) 100%
+                );
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+            }
+
+            .liquid-glass::before,
+            .liquid-glass::after {
+                display: none !important;
+            }
+
+            .slide-panel.inactive-panel {
+                content-visibility: hidden;
+            }
+
+            .g-press {
+                transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+
+            .g-press:active {
+                transform: scale(0.95);
+                transition: transform 0.08s ease-out;
+            }
+
+            .g-enter {
+                animation-duration: 0.38s;
+            }
+
+            .slides-track {
+                transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+
+            #glass-header {
+                padding-top: 0.7rem;
+                padding-bottom: 0.45rem;
+            }
+
+            #brand-pill {
+                height: 2.65rem;
+                padding-left: 0.8rem;
+                padding-right: 0.95rem;
+                gap: 0.5rem;
+            }
+
+            #brand-pill > span:first-child {
+                width: 1.55rem;
+                height: 1.55rem;
+            }
+
+            #brand-pill-title {
+                font-size: 0.92rem;
+            }
+
+            .social-pill-btn {
+                width: 2.65rem !important;
+                height: 2.65rem !important;
+            }
+
+            #header-nav-group {
+                position: fixed;
+                bottom: 0.95rem;
+                left: 50%;
+                transform: translate3d(-50%, 0, 0);
+                z-index: 40;
+                height: 3.55rem;
+                padding: 0.35rem;
+                gap: 0.35rem;
+                border-radius: 9999px;
+            }
+
+            nav .nav-pill {
+                width: 2.85rem;
+                min-width: 2.85rem;
+                height: 2.85rem;
+                font-size: 0.83rem;
+                font-weight: 600;
+            }
+
+            nav .nav-pill .nav-static-icon {
+                width: 1.2rem;
+                height: 1.2rem;
+            }
+
+            nav .nav-pill.nav-expanded {
+                width: var(--pill-expanded-w, auto);
+                padding-left: 1rem;
+                padding-right: 1.1rem;
+                gap: 0.42rem;
+            }
+
+            #page-dots-floating,
+            .mobile-side-arrows {
+                display: none !important;
+            }
+
+            .slide-panel {
+                padding-top: 0.85rem !important;
+                padding-bottom: 1.4rem !important;
+            }
+
+            .mobile-card-compact {
+                padding: 1.05rem !important;
+                border-radius: 22px !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-g-surface text-g-text antialiased selection:bg-g-terracottaLight selection:text-g-terracottaDark">
+
+    <!-- =========================================================================
+         ÁREA FÁCIL DE EDITAR NO HTML (TIMES, LOGOS E RESULTADOS DOS JOGOS)
+         Basta mudar os valores aqui e a página inteira + tabela atualizam sozinhas!
+         ========================================================================= -->
+
+    <!-- 1. CADASTRO DOS TIMES E LOGOS
+         - id: apelido curto sem espaço (ex: "flamengo", "palmeiras")
+         - nome: nome completo do time
+         - sigla: 3 letras usadas no celular
+         - logo: link da imagem ou arquivo na pasta (ex: "logos/flamengo.png")
+         - cor: cor de fundo caso a imagem do logo ainda não exista
+         - pos-anterior: posição do time na rodada passada (se subir acima disso, toca o "PILIM"!)
+    -->
+    <div id="cadastro-times" class="hidden"
+         data-titulo-campeonato="Copa Marlony 2026"
+         data-rodada-atual="Rodada 2 • Fase de Pontos Corridos"
+         data-zona-g4="2">
+
+        <div data-id="flamengo"
+             data-nome="Flamengo"
+             data-sigla="FLA"
+             data-logo="logos/flamengo.png"
+             data-cor="#DC2626"
+             data-pos-anterior="3"></div>
+
+        <div data-id="botafogo"
+             data-nome="Botafogo"
+             data-sigla="BOT"
+             data-logo="logos/botafogo.png"
+             data-cor="#4B5563"
+             data-pos-anterior="1"></div>
+
+        <div data-id="palmeiras"
+             data-nome="Palmeiras"
+             data-sigla="PAL"
+             data-logo="logos/palmeiras.png"
+             data-cor="#16A34A"
+             data-pos-anterior="2"></div>
+
+        <div data-id="saopaulo"
+             data-nome="São Paulo"
+             data-sigla="SAO"
+             data-logo="logos/saopaulo.png"
+             data-cor="#E11D48"
+             data-pos-anterior="4"></div>
+
+        <div data-id="corinthians"
+             data-nome="Corinthians"
+             data-sigla="COR"
+             data-logo="logos/corinthians.png"
+             data-cor="#374151"
+             data-pos-anterior="5"></div>
+
+        <div data-id="gremio"
+             data-nome="Grêmio"
+             data-sigla="GRE"
+             data-logo="logos/gremio.png"
+             data-cor="#0284C7"
+             data-pos-anterior="6"></div>
+    </div>
+
+    <!-- 2. RESULTADOS DOS JOGOS (EDITE AQUI PARA MUDAR OS PLACARES E A TABELA!)
+         - rodada: número da rodada (ex: "1", "2")
+         - status:
+             "ao-vivo"   -> Jogo rolando agora (se tiver 1 gol ou mais, ativa a animação especial!)
+             "encerrado" -> Jogo finalizado (soma pontos na tabela)
+             "em-breve"  -> Jogo ainda não começou (mostra horário e não soma pontos)
+         - casa / fora: use o mesmo "id" do time lá de cima
+         - gols-casa / gols-fora: número de gols de cada time
+         - info: texto pequeno em cima do placar (ex: "38' 2ºT", "Fim de Jogo", "Hoje • 21:30")
+    -->
+    <div id="cadastro-jogos" class="hidden">
+        <!-- JOGOS AO VIVO -->
+        <div data-rodada="2"
+             data-status="ao-vivo"
+             data-casa="flamengo"
+             data-gols-casa="2"
+             data-fora="palmeiras"
+             data-gols-fora="1"
+             data-info="38' 2ºT"></div>
+
+        <div data-rodada="2"
+             data-status="ao-vivo"
+             data-casa="corinthians"
+             data-gols-casa="0"
+             data-fora="saopaulo"
+             data-gols-fora="0"
+             data-info="19' 1ºT"></div>
+
+        <!-- PRÓXIMOS JOGOS -->
+        <div data-rodada="2"
+             data-status="em-breve"
+             data-casa="botafogo"
+             data-gols-casa="0"
+             data-fora="gremio"
+             data-gols-fora="0"
+             data-info="Hoje • 21:30"></div>
+
+        <!-- JOGOS ENCERRADOS (RODADA 1) -->
+        <div data-rodada="1"
+             data-status="encerrado"
+             data-casa="botafogo"
+             data-gols-casa="3"
+             data-fora="gremio"
+             data-gols-fora="1"
+             data-info="Rodada 1 • Fim"></div>
+
+        <div data-rodada="1"
+             data-status="encerrado"
+             data-casa="palmeiras"
+             data-gols-casa="2"
+             data-fora="corinthians"
+             data-gols-fora="0"
+             data-info="Rodada 1 • Fim"></div>
+
+        <div data-rodada="1"
+             data-status="encerrado"
+             data-casa="flamengo"
+             data-gols-casa="1"
+             data-fora="saopaulo"
+             data-gols-fora="1"
+             data-info="Rodada 1 • Fim"></div>
+    </div>
+
+    <!-- =========================================================================
+         BARRA SUPERIOR EM PÍLULAS DE VIDRO REALISTA
+         ========================================================================= -->
+    <header id="glass-header" class="sticky top-0 z-40 pt-3.5 pb-2.5 px-3 sm:px-6 pointer-events-none">
+        <div class="max-w-6xl mx-auto flex flex-nowrap items-center justify-between gap-2.5">
+            <!-- Pílula Logo -->
+            <button id="brand-pill" type="button" data-slide="0" class="nav-pill g-press pointer-events-auto liquid-glass h-12 px-4 rounded-full flex items-center gap-2.5 shrink-0">
+                <span class="w-7 h-7 shrink-0 rounded-full bg-g-terracotta text-[#16191E] flex items-center justify-center">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+                    </svg>
+                </span>
+                <span id="brand-pill-title" class="font-display font-bold text-base tracking-tight text-g-text whitespace-nowrap">Marlony<span class="text-g-terracotta">.fut</span></span>
+            </button>
+
+            <!-- Grupo Direita: Navegação (Topo no PC / Dock Centralizado no Celular) + Botão de Som "Pilim" -->
+            <div class="flex items-center gap-2 pointer-events-none shrink-0">
+                <nav id="header-nav-group" class="header-nav-group pointer-events-auto liquid-glass h-12 px-1.5 rounded-full flex items-center gap-1" aria-label="Navegação principal">
+                    <button type="button" data-slide="0" data-icon="matches" aria-label="Jogos" class="nav-pill g-press liquid-glass-active nav-expanded h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                        Jogos
+                    </button>
+                    <button type="button" data-slide="1" data-icon="table" aria-label="Tabela" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                        Tabela
+                    </button>
+                    <button type="button" data-slide="2" data-icon="teams" aria-label="Times" class="nav-pill g-press liquid-glass h-10 rounded-full text-[11px] sm:text-xs font-medium text-g-text flex items-center justify-center">
+                        Times
+                    </button>
+                </nav>
+
+                <!-- Botão para testar/ativar o som "Pilim" da Tabela -->
+                <button id="btn-test-pilim"
+                        type="button"
+                        aria-label="Ouvir efeito pilim de subida na tabela"
+                        title="Testar som 'Pilim' de subida"
+                        class="social-pill-btn g-press pointer-events-auto liquid-glass w-12 h-12 rounded-full flex items-center justify-center text-g-sage hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================================
+         VIEWPORT HORIZONTAL DESLIZANTE (3 PÁGINAS)
+         ========================================================================= -->
+    <main id="slides-viewport" class="slides-viewport">
+        <div id="slides-track" class="slides-track">
+
+            <!-- SLIDE 0: JOGOS E RESULTADOS -->
+            <section data-panel="0" class="slide-panel pt-5 pb-16 sm:pt-8 sm:pb-20">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
+
+                    <!-- Cabeçalho do Campeonato -->
+                    <div class="mobile-card-compact liquid-glass rounded-[28px] border-2 border-g-outline p-5 sm:p-8 shadow-xl g-enter">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="space-y-1.5">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-3 py-1 rounded-full bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark text-xs font-semibold">
+                                        ⚽ Central de Resultados
+                                    </span>
+                                    <span id="badge-rodada-atual" class="px-3 py-1 rounded-full bg-g-sageLight border border-g-sage/30 text-g-sage text-xs font-semibold">
+                                        Rodada 2
+                                    </span>
+                                </div>
+                                <h1 id="titulo-campeonato" class="font-display text-2xl sm:text-4xl font-bold text-g-text tracking-tight">
+                                    Copa Marlony 2026
+                                </h1>
+                                <p class="text-xs sm:text-sm text-g-subtext">
+                                    Placares atualizados e sincronizados automaticamente com a tabela de pontos corridos.
+                                </p>
+                            </div>
+
+                            <button type="button" data-slide="1" class="nav-pill g-press px-5 py-3 rounded-full bg-g-terracotta hover:bg-g-terracottaDark text-[#16191E] font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 shrink-0">
+                                <span>Ver Tabela ao Vivo</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Filtros rápidos de jogos -->
+                        <div id="filtros-jogos" class="flex flex-wrap items-center gap-2 mt-5 pt-4 border-t border-white/10">
+                            <button type="button" data-filtro="todos" class="filtro-btn g-press px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/30">
+                                Todos
+                            </button>
+                            <button type="button" data-filtro="ao-vivo" class="filtro-btn g-press px-3.5 py-1.5 rounded-full text-xs font-medium bg-g-card/80 text-g-subtext border border-g-outline hover:text-white">
+                                🔴 Ao Vivo
+                            </button>
+                            <button type="button" data-filtro="encerrado" class="filtro-btn g-press px-3.5 py-1.5 rounded-full text-xs font-medium bg-g-card/80 text-g-subtext border border-g-outline hover:text-white">
+                                Encerrados
+                            </button>
+                            <button type="button" data-filtro="em-breve" class="filtro-btn g-press px-3.5 py-1.5 rounded-full text-xs font-medium bg-g-card/80 text-g-subtext border border-g-outline hover:text-white">
+                                Próximos
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Grid onde os Cards de Jogos são gerados automaticamente -->
+                    <div id="lista-jogos-container" class="grid md:grid-cols-2 gap-4 sm:gap-5"></div>
+
+                </div>
+            </section>
+
+            <!-- SLIDE 1: TABELA DE PONTOS CORRIDOS -->
+            <section data-panel="1" class="slide-panel inactive-panel py-6 sm:py-10">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
+
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                        <div>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">
+                                Tabela de Pontos Corridos 🏆
+                            </h2>
+                            <p class="text-xs sm:text-sm text-g-subtext mt-1">
+                                Calculada automaticamente pelos resultados dos jogos • Subidas tocam <span class="text-g-sage font-semibold">"pilim!"</span>
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2 self-start sm:self-auto">
+                            <span class="px-3 py-1.5 rounded-full bg-g-sageLight border border-g-sage/30 text-g-sage text-xs font-semibold inline-flex items-center gap-1.5">
+                                <span>▲ Subiu de posição</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Cartão da Tabela -->
+                    <div class="mobile-card-compact liquid-glass rounded-[26px] border-2 border-g-outline overflow-hidden shadow-xl">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="border-b border-white/10 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-g-subtext bg-white/[0.03]">
+                                        <th class="py-3.5 pl-4 pr-2 sm:pl-6 w-14 text-center">#</th>
+                                        <th class="py-3.5 px-2 sm:px-4">Clube</th>
+                                        <th class="py-3.5 px-2 text-center text-g-text font-bold" title="Pontos">P</th>
+                                        <th class="py-3.5 px-2 text-center" title="Jogos">J</th>
+                                        <th class="py-3.5 px-2 text-center" title="Vitórias">V</th>
+                                        <th class="py-3.5 px-2 text-center hidden sm:table-cell" title="Empates">E</th>
+                                        <th class="py-3.5 px-2 text-center hidden sm:table-cell" title="Derrotas">D</th>
+                                        <th class="py-3.5 px-2 text-center hidden md:table-cell" title="Gols Pró">GP</th>
+                                        <th class="py-3.5 px-2 text-center hidden md:table-cell" title="Gols Contra">GC</th>
+                                        <th class="py-3.5 pl-2 pr-4 sm:pr-6 text-center" title="Saldo de Gols">SG</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="corpo-tabela-classificacao" class="divide-y divide-white/[0.07] text-xs sm:text-sm">
+                                    <!-- Preenchido automaticamente via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Legenda da Tabela -->
+                        <div class="px-4 sm:px-6 py-3.5 bg-white/[0.02] border-t border-white/10 flex flex-wrap items-center justify-between gap-3 text-[11px] sm:text-xs text-g-subtext">
+                            <div class="flex flex-wrap items-center gap-4">
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-g-terracotta"></span>
+                                    <span>Zona de Classificação</span>
+                                </span>
+                                <span class="inline-flex items-center gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-g-sage"></span>
+                                    <span>Subiu na rodada</span>
+                                </span>
+                            </div>
+                            <span>P: Pontos • J: Jogos • V: Vitórias • SG: Saldo</span>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- SLIDE 2: TIMES PARTICIPANTES -->
+            <section data-panel="2" class="slide-panel inactive-panel py-6 sm:py-10">
+                <div class="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                        <div>
+                            <h2 class="font-display text-2xl sm:text-3xl font-bold text-g-text tracking-tight">
+                                Times & Escudos 🛡️
+                            </h2>
+                            <p class="text-xs sm:text-sm text-g-subtext mt-1">
+                                Desempenho individual de cada equipe cadastrada no campeonato.
+                            </p>
+                        </div>
+                        <span id="contador-times" class="px-3.5 py-1.5 rounded-full bg-g-card border-2 border-g-outline text-xs font-semibold text-g-subtext self-start sm:self-auto">
+                            0 times
+                        </span>
+                    </div>
+
+                    <div id="lista-times-container" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                        <!-- Cards dos times gerados automaticamente -->
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Setas Laterais em Liquid Glass (Desktop) -->
+    <div class="mobile-side-arrows fixed left-2.5 sm:left-5 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
+        <button id="btn-prev-slide" type="button" aria-label="Página anterior" title="Página anterior (←)"
+            class="page-arrow-btn pointer-events-auto g-press liquid-glass is-disabled w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-g-text">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+            </svg>
+        </button>
+    </div>
+
+    <div class="mobile-side-arrows fixed right-2.5 sm:right-5 top-1/2 -translate-y-1/2 z-40 pointer-events-none">
+        <button id="btn-next-slide" type="button" aria-label="Próxima página" title="Próxima página (→)"
+            class="page-arrow-btn pointer-events-auto g-press liquid-glass w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-g-text">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Indicador Flutuante de Páginas em Liquid Glass (Desktop) -->
+    <div id="page-dots-floating" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+        <div id="page-dots-bar" class="pointer-events-auto liquid-glass px-3.5 py-2 rounded-full flex items-center gap-2">
+            <button type="button" data-slide="0" aria-label="Ir para Jogos" class="page-dot is-active"></button>
+            <button type="button" data-slide="1" aria-label="Ir para Tabela" class="page-dot"></button>
+            <button type="button" data-slide="2" aria-label="Ir para Times" class="page-dot"></button>
+        </div>
+    </div>
+
+    <!-- Container de Notificações Toast -->
+    <div id="toast-container" class="fixed bottom-24 sm:bottom-5 right-4 sm:right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Rodapé Minimalista -->
+    <footer class="relative z-10 mt-auto pt-8 pb-24 sm:pb-20 px-4 sm:px-6 border-t-2 border-g-outline">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-g-subtext">
+            <span class="font-display font-semibold text-g-text">Marlony.fut</span>
+            <span>© 2026 Marlony • Resultados & Classificação ao Vivo</span>
+        </div>
+    </footer>
+
+    <script>
+        const isTelaCelular = () => window.innerWidth < 768;
+
+        // =========================================================
+        // 1. EFEITO SONORO "PILIM!" (WEB AUDIO API SEM PRECISAR DE MP3)
+        // =========================================================
+        let audioCtx = null;
+
+        function tocarSomPilim(atrasoMs = 0) {
+            setTimeout(() => {
+                try {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioContextClass) return;
+                    if (!audioCtx) {
+                        audioCtx = new AudioContextClass();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume();
+                    }
+
+                    const agora = audioCtx.currentTime;
+
+                    // Nota 1: "Pi" (Si5 - 987.77 Hz)
+                    const osc1 = audioCtx.createOscillator();
+                    const gain1 = audioCtx.createGain();
+                    osc1.type = 'sine';
+                    osc1.frequency.setValueAtTime(987.77, agora);
+                    gain1.gain.setValueAtTime(0.001, agora);
+                    gain1.gain.exponentialRampToValueAtTime(0.16, agora + 0.015);
+                    gain1.gain.exponentialRampToValueAtTime(0.0008, agora + 0.22);
+                    osc1.connect(gain1);
+                    gain1.connect(audioCtx.destination);
+                    osc1.start(agora);
+                    osc1.stop(agora + 0.24);
+
+                    // Nota 2: "Lim!" (Mi6 - 1318.51 Hz + brilho harmônico)
+                    const osc2 = audioCtx.createOscillator();
+                    const oscBrilho = audioCtx.createOscillator();
+                    const gain2 = audioCtx.createGain();
+
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(1318.51, agora + 0.085);
+
+                    oscBrilho.type = 'triangle';
+                    oscBrilho.frequency.setValueAtTime(2637.02, agora + 0.085);
+
+                    gain2.gain.setValueAtTime(0.001, agora + 0.085);
+                    gain2.gain.exponentialRampToValueAtTime(0.2, agora + 0.105);
+                    gain2.gain.exponentialRampToValueAtTime(0.0008, agora + 0.55);
+
+                    osc2.connect(gain2);
+                    oscBrilho.connect(gain2);
+                    gain2.connect(audioCtx.destination);
+
+                    osc2.start(agora + 0.085);
+                    oscBrilho.start(agora + 0.085);
+                    osc2.stop(agora + 0.58);
+                    oscBrilho.stop(agora + 0.58);
+                } catch (e) {
+                    // Ignora caso o navegador bloqueie áudio antes do primeiro toque
+                }
+            }, atrasoMs);
+        }
+
+        // =========================================================
+        // 2. LEITURA DO HTML E SINCRONIZAÇÃO AUTOMÁTICA DA TABELA
+        // =========================================================
+        let timesMap = {};
+        let jogosLista = [];
+        let classificacaoAtual = [];
+        let filtroAtual = 'todos';
+        let pilimPendenteNaTabela = false;
+
+        function criarAvatarLogo(time, tamanhoClass = 'w-10 h-10') {
+            const iniciais = (time.sigla || time.nome.slice(0, 3)).toUpperCase();
+            const corFundo = time.cor || '#E88D67';
+            const temLogo = time.logo && time.logo.trim() !== '';
+
+            return `
+                <div class="${tamanhoClass} rounded-full shrink-0 relative overflow-hidden border border-white/20 bg-g-surface flex items-center justify-center shadow-md">
+                    ${temLogo ? `
+                        <img src="${time.logo}"
+                             alt="${time.nome}"
+                             loading="lazy"
+                             decoding="async"
+                             class="w-full h-full object-contain p-1"
+                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    ` : ''}
+                    <span style="background-color: ${corFundo};"
+                          class="${temLogo ? 'hidden' : 'flex'} w-full h-full items-center justify-center font-display font-bold text-[11px] sm:text-xs text-white tracking-tight">
+                        ${iniciais}
+                    </span>
+                </div>
+            `;
+        }
+
+        function lerDadosDoHTML() {
+            const containerTimes = document.getElementById('cadastro-times');
+            const containerJogos = document.getElementById('cadastro-jogos');
+
+            // Atualiza título e rodada do cabeçalho
+            const tituloCamp = containerTimes.dataset.tituloCampeonato || 'Campeonato';
+            const rodadaAtual = containerTimes.dataset.rodadaAtual || 'Rodada Atual';
+            document.getElementById('titulo-campeonato').textContent = tituloCamp;
+            document.getElementById('badge-rodada-atual').textContent = rodadaAtual;
+
+            // Lê os times cadastrados no HTML
+            timesMap = {};
+            containerTimes.querySelectorAll('[data-id]').forEach((el, idx) => {
+                const id = el.dataset.id.trim().toLowerCase();
+                timesMap[id] = {
+                    id,
+                    nome: el.dataset.nome || id,
+                    sigla: el.dataset.sigla || id.slice(0, 3).toUpperCase(),
+                    logo: el.dataset.logo || '',
+                    cor: el.dataset.cor || '#E88D67',
+                    posAnterior: parseInt(el.dataset.posAnterior || (idx + 1), 10),
+                    pontos: 0,
+                    jogos: 0,
+                    vitorias: 0,
+                    empates: 0,
+                    derrotas: 0,
+                    gp: 0,
+                    gc: 0,
+                    sg: 0,
+                    jogandoAgora: false
+                };
+            });
+
+            // Lê os jogos cadastrados no HTML
+            jogosLista = [];
+            containerJogos.querySelectorAll('[data-casa]').forEach((el, idx) => {
+                const casaId = el.dataset.casa.trim().toLowerCase();
+                const foraId = el.dataset.fora.trim().toLowerCase();
+                const status = (el.dataset.status || 'em-breve').trim().toLowerCase();
+                const golsCasa = parseInt(el.dataset.golsCasa || '0', 10);
+                const golsFora = parseInt(el.dataset.golsFora || '0', 10);
+
+                jogosLista.push({
+                    uid: `${casaId}-${foraId}-${idx}`,
+                    rodada: el.dataset.rodada || '1',
+                    status,
+                    casaId,
+                    foraId,
+                    golsCasa: isNaN(golsCasa) ? 0 : golsCasa,
+                    golsFora: isNaN(golsFora) ? 0 : golsFora,
+                    info: el.dataset.info || ''
+                });
+            });
+        }
+
+        function calcularClassificacao() {
+            // Zera estatísticas antes de recalcular
+            Object.values(timesMap).forEach(t => {
+                t.pontos = 0;
+                t.jogos = 0;
+                t.vitorias = 0;
+                t.empates = 0;
+                t.derrotas = 0;
+                t.gp = 0;
+                t.gc = 0;
+                t.sg = 0;
+                t.jogandoAgora = false;
+            });
+
+            // Processa todos os jogos encerrados ou ao vivo
+            jogosLista.forEach(jogo => {
+                const casa = timesMap[jogo.casaId];
+                const fora = timesMap[jogo.foraId];
+                if (!casa || !fora) return;
+
+                if (jogo.status === 'ao-vivo') {
+                    casa.jogandoAgora = true;
+                    fora.jogandoAgora = true;
+                }
+
+                if (jogo.status === 'encerrado' || jogo.status === 'ao-vivo') {
+                    casa.jogos += 1;
+                    fora.jogos += 1;
+                    casa.gp += jogo.golsCasa;
+                    casa.gc += jogo.golsFora;
+                    fora.gp += jogo.golsFora;
+                    fora.gc += jogo.golsCasa;
+
+                    if (jogo.golsCasa > jogo.golsFora) {
+                        casa.vitorias += 1;
+                        casa.pontos += 3;
+                        fora.derrotas += 1;
+                    } else if (jogo.golsFora > jogo.golsCasa) {
+                        fora.vitorias += 1;
+                        fora.pontos += 3;
+                        casa.derrotas += 1;
+                    } else {
+                        casa.empates += 1;
+                        fora.empates += 1;
+                        casa.pontos += 1;
+                        fora.pontos += 1;
+                    }
+                }
+            });
+
+            // Calcula saldo de gols e ordena pelos critérios oficiais
+            classificacaoAtual = Object.values(timesMap).map(t => {
+                t.sg = t.gp - t.gc;
+                return t;
+            }).sort((a, b) => {
+                if (b.pontos !== a.pontos) return b.pontos - a.pontos;
+                if (b.vitorias !== a.vitorias) return b.vitorias - a.vitorias;
+                if (b.sg !== a.sg) return b.sg - a.sg;
+                if (b.gp !== a.gp) return b.gp - a.gp;
+                return a.nome.localeCompare(b.nome);
+            });
+
+            // Verifica histórico salvo no navegador (caso o usuário edite o HTML e dê F5)
+            let historicoSalvo = {};
+            try {
+                historicoSalvo = JSON.parse(localStorage.getItem('marlony_fut_posicoes') || '{}');
+            } catch (e) {}
+
+            const novasPosicoes = {};
+            classificacaoAtual.forEach((time, index) => {
+                const posNova = index + 1;
+                novasPosicoes[time.id] = posNova;
+
+                // Compara com data-pos-anterior do HTML ou com a última posição salva antes da edição
+                const refAnterior = historicoSalvo[time.id] && historicoSalvo[time.id] !== posNova
+                    ? historicoSalvo[time.id]
+                    : time.posAnterior;
+
+                time.posAtual = posNova;
+                time.subiuPosicoes = refAnterior > posNova ? (refAnterior - posNova) : 0;
+            });
+
+            try {
+                localStorage.setItem('marlony_fut_posicoes', JSON.stringify(novasPosicoes));
+            } catch (e) {}
+
+            pilimPendenteNaTabela = classificacaoAtual.some(t => t.subiuPosicoes > 0);
+        }
+
+        function renderizarJogos() {
+            const container = document.getElementById('lista-jogos-container');
+            if (!container) return;
+
+            const filtrados = jogosLista.filter(j => {
+                if (filtroAtual === 'todos') return true;
+                return j.status === filtroAtual;
+            });
+
+            if (filtrados.length === 0) {
+                container.innerHTML = `
+                    <div class="md:col-span-2 mobile-card-compact liquid-glass rounded-[24px] p-8 text-center border-2 border-g-outline">
+                        <p class="text-sm text-g-subtext">Nenhum jogo encontrado neste filtro.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = filtrados.map((jogo, idx) => {
+                const casa = timesMap[jogo.casaId] || { nome: jogo.casaId, sigla: jogo.casaId.slice(0, 3), logo: '', cor: '#555' };
+                const fora = timesMap[jogo.foraId] || { nome: jogo.foraId, sigla: jogo.foraId.slice(0, 3), logo: '', cor: '#555' };
+
+                const aoVivo = jogo.status === 'ao-vivo';
+                const encerrado = jogo.status === 'encerrado';
+                const totalGols = jogo.golsCasa + jogo.golsFora;
+                const aoVivoComGol = aoVivo && totalGols >= 1;
+
+                let statusBadge = '';
+                if (aoVivoComGol) {
+                    statusBadge = `
+                        <span class="px-2.5 py-1 rounded-full bg-g-sageLight border border-g-sage/50 text-g-sage text-[11px] font-bold inline-flex items-center gap-1.5">
+                            <span class="goal-ball-icon">⚽</span>
+                            <span>AO VIVO • ${jogo.info || 'GOL NO JOGO!'}</span>
+                        </span>
+                    `;
+                } else if (aoVivo) {
+                    statusBadge = `
+                        <span class="px-2.5 py-1 rounded-full bg-g-terracottaLight border border-g-terracotta/40 text-g-terracottaDark text-[11px] font-semibold inline-flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-g-terracotta animate-ping"></span>
+                            <span>AO VIVO • ${jogo.info}</span>
+                        </span>
+                    `;
+                } else if (encerrado) {
+                    statusBadge = `
+                        <span class="px-2.5 py-1 rounded-full bg-white/5 border border-white/10 text-g-subtext text-[11px] font-medium">
+                            ${jogo.info || 'Encerrado'}
+                        </span>
+                    `;
+                } else {
+                    statusBadge = `
+                        <span class="px-2.5 py-1 rounded-full bg-g-card border border-g-outline text-g-subtext text-[11px] font-medium">
+                            🕒 ${jogo.info || 'Em breve'}
+                        </span>
+                    `;
+                }
+
+                const placarHtml = jogo.status === 'em-breve'
+                    ? `<span class="px-3.5 py-1.5 rounded-2xl bg-g-surface border border-g-outline font-display font-bold text-sm sm:text-base text-g-subtext">VS</span>`
+                    : `
+                        <div class="score-pop flex items-center gap-2 sm:gap-2.5 px-3.5 py-1.5 rounded-2xl bg-g-surface/90 border ${aoVivoComGol ? 'border-g-sage/50' : 'border-g-outline'}">
+                            <span class="font-display font-extrabold text-xl sm:text-2xl ${aoVivoComGol ? 'live-goal-score' : 'text-g-text'}">${jogo.golsCasa}</span>
+                            <span class="text-xs font-bold text-g-subtext">×</span>
+                            <span class="font-display font-extrabold text-xl sm:text-2xl ${aoVivoComGol ? 'live-goal-score' : 'text-g-text'}">${jogo.golsFora}</span>
+                        </div>
+                    `;
+
+                return `
+                    <article style="animation-delay: ${idx * 55}ms"
+                             class="mobile-card-compact g-enter g-press liquid-glass ${aoVivoComGol ? 'live-goal-card' : ''} rounded-[24px] p-4 sm:p-5 border-2 border-g-outline hover:border-white/30 relative">
+                        ${aoVivoComGol ? '<div class="live-goal-sweep"></div>' : ''}
+
+                        <div class="flex items-center justify-between gap-2 mb-4">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-g-subtext">
+                                Rodada ${jogo.rodada}
+                            </span>
+                            ${statusBadge}
+                        </div>
+
+                        <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-3">
+                            <!-- Time Mandante -->
+                            <div class="flex items-center justify-end gap-2.5 min-w-0 text-right">
+                                <div class="min-w-0">
+                                    <p class="font-display font-bold text-sm sm:text-base text-g-text truncate hidden sm:block">${casa.nome}</p>
+                                    <p class="font-display font-bold text-sm text-g-text sm:hidden">${casa.sigla}</p>
+                                    <span class="text-[10px] text-g-subtext block">Casa</span>
+                                </div>
+                                ${criarAvatarLogo(casa, 'w-10 h-10 sm:w-11 sm:h-11')}
+                            </div>
+
+                            <!-- Placar Central -->
+                            <div class="flex flex-col items-center justify-center">
+                                ${placarHtml}
+                            </div>
+
+                            <!-- Time Visitante -->
+                            <div class="flex items-center justify-start gap-2.5 min-w-0 text-left">
+                                ${criarAvatarLogo(fora, 'w-10 h-10 sm:w-11 sm:h-11')}
+                                <div class="min-w-0">
+                                    <p class="font-display font-bold text-sm sm:text-base text-g-text truncate hidden sm:block">${fora.nome}</p>
+                                    <p class="font-display font-bold text-sm text-g-text sm:hidden">${fora.sigla}</p>
+                                    <span class="text-[10px] text-g-subtext block">Fora</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        ${aoVivoComGol ? `
+                            <div class="mt-3.5 pt-2.5 border-t border-g-sage/20 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-g-sage">
+                                <span>🔥 Bola na rede! ${totalGols === 1 ? '1 gol marcado' : `${totalGols} gols marcados`} neste jogo</span>
+                            </div>
+                        ` : ''}
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderizarTabela(animarSubida = false) {
+            const tbody = document.getElementById('corpo-tabela-classificacao');
+            const zonaG4 = parseInt(document.getElementById('cadastro-times').dataset.zonaG4 || '2', 10);
+            if (!tbody) return;
+
+            tbody.innerHTML = classificacaoAtual.map((time, idx) => {
+                const pos = idx + 1;
+                const naZonaClassificacao = pos <= zonaG4;
+                const subiu = time.subiuPosicoes > 0;
+                const sgFormatado = time.sg > 0 ? `+${time.sg}` : `${time.sg}`;
+
+                return `
+                    <tr data-rank-up="${subiu ? 'true' : 'false'}"
+                        class="transition-colors hover:bg-white/[0.04] ${animarSubida && subiu ? 'rank-up-row' : ''}">
+                        <td class="py-3.5 pl-4 pr-2 sm:pl-6 text-center font-display font-bold">
+                            <div class="inline-flex items-center justify-center gap-1">
+                                <span class="w-6 h-6 rounded-full text-xs flex items-center justify-center ${naZonaClassificacao ? 'bg-g-terracotta text-[#16191E] font-extrabold' : 'bg-white/10 text-g-text'}">
+                                    ${pos}
+                                </span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-2 sm:px-4">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                ${criarAvatarLogo(time, 'w-8 h-8 sm:w-9 sm:h-9')}
+                                <div class="min-w-0 flex flex-wrap items-center gap-1.5">
+                                    <span class="font-display font-semibold text-g-text truncate hidden sm:inline">${time.nome}</span>
+                                    <span class="font-display font-bold text-g-text sm:hidden">${time.sigla}</span>
+                                    ${subiu ? `
+                                        <span class="rank-up-arrow px-1.5 py-0.5 rounded-full bg-g-sageLight border border-g-sage/40 text-g-sage text-[10px] font-bold">
+                                            ▲ ${time.subiuPosicoes}
+                                        </span>
+                                    ` : ''}
+                                    ${time.jogandoAgora ? `
+                                        <span class="w-2 h-2 rounded-full bg-g-terracotta animate-pulse" title="Jogando agora"></span>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-2 text-center font-display font-extrabold text-sm sm:text-base text-g-text">${time.pontos}</td>
+                        <td class="py-3.5 px-2 text-center text-g-subtext">${time.jogos}</td>
+                        <td class="py-3.5 px-2 text-center text-g-subtext">${time.vitorias}</td>
+                        <td class="py-3.5 px-2 text-center text-g-subtext hidden sm:table-cell">${time.empates}</td>
+                        <td class="py-3.5 px-2 text-center text-g-subtext hidden sm:table-cell">${time.derrotas}</td>
+                        <td class="py-3.5 px-2 text-center text-g-subtext hidden md:table-cell">${time.gp}</td>
+                        <td class="py-3.5 px-2 text-center text-g-subtext hidden md:table-cell">${time.gc}</td>
+                        <td class="py-3.5 pl-2 pr-4 sm:pr-6 text-center font-semibold ${time.sg > 0 ? 'text-g-sage' : time.sg < 0 ? 'text-g-terracotta' : 'text-g-subtext'}">${sgFormatado}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function dispararEfeitoSubidaTabela() {
+            const timesQueSubiram = classificacaoAtual.filter(t => t.subiuPosicoes > 0);
+            renderizarTabela(true);
+
+            if (timesQueSubiram.length > 0) {
+                timesQueSubiram.forEach((time, i) => {
+                    tocarSomPilim(i * 190);
+                });
+                const primeiro = timesQueSubiram[0];
+                const textoPos = primeiro.subiuPosicoes === 1 ? '1 posição' : `${primeiro.subiuPosicoes} posições`;
+                mostrarToast(`🔔 Pilim! ${primeiro.nome} subiu ${textoPos} na tabela!`);
+                pilimPendenteNaTabela = false;
+            }
+        }
+
+        function renderizarTimes() {
+            const container = document.getElementById('lista-times-container');
+            const contador = document.getElementById('contador-times');
+            if (!container) return;
+
+            if (contador) {
+                contador.textContent = `${classificacaoAtual.length} times inscritos`;
+            }
+
+            container.innerHTML = classificacaoAtual.map((time, idx) => {
+                const aproveitamento = time.jogos > 0
+                    ? Math.round((time.pontos / (time.jogos * 3)) * 100)
+                    : 0;
+
+                return `
+                    <article style="animation-delay: ${idx * 55}ms"
+                             class="mobile-card-compact g-enter g-press liquid-glass rounded-[24px] p-5 border-2 border-g-outline hover:border-white/30 flex flex-col justify-between gap-4">
+                        <div class="flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3 min-w-0">
+                                ${criarAvatarLogo(time, 'w-12 h-12')}
+                                <div class="min-w-0">
+                                    <h3 class="font-display font-bold text-base sm:text-lg text-g-text truncate">${time.nome}</h3>
+                                    <span class="text-xs text-g-subtext">${time.sigla} • ${time.posAtual}º colocado</span>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-g-terracottaLight border border-g-terracotta/30 text-g-terracottaDark shrink-0">
+                                ${time.pontos} pts
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/10 text-center">
+                            <div class="rounded-2xl bg-g-surface/80 py-2 px-1 border border-white/5">
+                                <span class="block text-[10px] text-g-subtext uppercase">Vitórias</span>
+                                <span class="font-display font-bold text-sm text-g-sage">${time.vitorias}</span>
+                            </div>
+                            <div class="rounded-2xl bg-g-surface/80 py-2 px-1 border border-white/5">
+                                <span class="block text-[10px] text-g-subtext uppercase">Gols Pró</span>
+                                <span class="font-display font-bold text-sm text-g-text">${time.gp}</span>
+                            </div>
+                            <div class="rounded-2xl bg-g-surface/80 py-2 px-1 border border-white/5">
+                                <span class="block text-[10px] text-g-subtext uppercase">Aprov.</span>
+                                <span class="font-display font-bold text-sm text-g-terracottaDark">${aproveitamento}%</span>
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        // Inicializa dados do HTML
+        lerDadosDoHTML();
+        calcularClassificacao();
+        renderizarJogos();
+        renderizarTabela(false);
+        renderizarTimes();
+
+        // Filtros da aba Jogos
+        document.querySelectorAll('#filtros-jogos .filtro-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                filtroAtual = btn.dataset.filtro;
+                document.querySelectorAll('#filtros-jogos .filtro-btn').forEach(b => {
+                    b.className = 'filtro-btn g-press px-3.5 py-1.5 rounded-full text-xs font-medium bg-g-card/80 text-g-subtext border border-g-outline hover:text-white';
+                });
+                btn.className = 'filtro-btn g-press px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/15 text-white border border-white/30';
+                renderizarJogos();
+            });
+        });
+
+        // =========================================================
+        // 3. FÍSICA DE PRESSIONAR / PUXAR BORDA (APENAS MOUSE NO DESKTOP)
+        // =========================================================
+        let elementoArrastado = null;
+        let inicioX = 0;
+        let inicioY = 0;
+        let arrastouSignificativamente = false;
+
+        document.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse' || isTelaCelular()) return;
+            const alvo = e.target.closest('.g-press');
+            if (!alvo) return;
+
+            elementoArrastado = alvo;
+            inicioX = e.clientX;
+            inicioY = e.clientY;
+            arrastouSignificativamente = false;
+
+            alvo.classList.add('is-dragging');
+            alvo.style.transform = 'translate3d(0px, 1.5px, 0px) scale(0.985)';
+
+            const rect = alvo.getBoundingClientRect();
+            const ripple = document.createElement('span');
+            const size = Math.max(rect.width, rect.height);
+            ripple.style.width = ripple.style.height = `${size}px`;
+            ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+            ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+            ripple.className = 'g-ripple';
+            alvo.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 550);
+        });
+
+        document.addEventListener('pointermove', (e) => {
+            if (!elementoArrastado) return;
+
+            const deltaX = e.clientX - inicioX;
+            const deltaY = e.clientY - inicioY;
+
+            if (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6) {
+                arrastouSignificativamente = true;
+            }
+
+            const pullY = deltaY >= 0
+                ? 4.5 * (1 - Math.exp(-deltaY / 70))
+                : -3 * (1 - Math.exp(deltaY / 50));
+
+            const pullX = Math.sign(deltaX) * 3.5 * (1 - Math.exp(-Math.abs(deltaX) / 70));
+
+            const puxarBaixo = Math.max(0, deltaY);
+            const bordaInferior = Math.min(28, 16 + puxarBaixo * 0.22).toFixed(1);
+            const bordaSuperior = Math.max(8, 16 - puxarBaixo * 0.08).toFixed(1);
+
+            const scaleX = (0.985 + Math.abs(pullX) * 0.0015).toFixed(4);
+            const scaleY = (0.985 + Math.max(0, pullY) * 0.002).toFixed(4);
+
+            elementoArrastado.style.transform =
+                `translate3d(${pullX.toFixed(1)}px, ${(pullY + 1.5).toFixed(1)}px, 0px) scale(${scaleX}, ${scaleY})`;
+            elementoArrastado.style.borderRadius =
+                `${bordaSuperior}px ${bordaSuperior}px ${bordaInferior}px ${bordaInferior}px`;
+        });
+
+        function finalizarArrasto() {
+            if (!elementoArrastado) return;
+            const el = elementoArrastado;
+            elementoArrastado = null;
+
+            el.classList.remove('is-dragging');
+            el.style.transform = '';
+            el.style.borderRadius = '';
+
+            if (arrastouSignificativamente) {
+                const bloquearClique = (ev) => {
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                };
+                el.addEventListener('click', bloquearClique, { capture: true, once: true });
+                setTimeout(() => {
+                    el.removeEventListener('click', bloquearClique, { capture: true });
+                }, 60);
+            }
+        }
+
+        document.addEventListener('pointerup', finalizarArrasto);
+        document.addEventListener('pointercancel', finalizarArrasto);
+
+        // =========================================================
+        // 4. REFRAÇÃO SUTIL DO VIDRO AO PASSAR O MOUSE (COMPUTADOR)
+        // =========================================================
+        document.addEventListener('pointermove', (e) => {
+            if (e.pointerType !== 'mouse' || isTelaCelular()) return;
+            document.querySelectorAll('.liquid-glass').forEach(vidro => {
+                const rect = vidro.getBoundingClientRect();
+                const pertoHorizontal = e.clientX >= rect.left - 30 && e.clientX <= rect.right + 30;
+                const pertoVertical = e.clientY >= rect.top - 20 && e.clientY <= rect.bottom + 35;
+                if (pertoHorizontal && pertoVertical) {
+                    vidro.style.setProperty('--mx', `${(e.clientX - rect.left).toFixed(0)}px`);
+                    vidro.style.setProperty('--my', `${(e.clientY - rect.top).toFixed(0)}px`);
+                    vidro.classList.add('glass-refracting');
+                } else {
+                    vidro.classList.remove('glass-refracting');
+                }
+            });
+        }, { passive: true });
+
+        function pulsarRefracaoVidroTopo() {
+            if (isTelaCelular()) return;
+            const pilulasTopo = document.querySelectorAll('#glass-header .liquid-glass');
+            pilulasTopo.forEach((pill, i) => {
+                setTimeout(() => {
+                    pill.classList.add('glass-refracting');
+                    setTimeout(() => pill.classList.remove('glass-refracting'), 450);
+                }, i * 40);
+            });
+        }
+
+        // =========================================================
+        // 5. NAVEGAÇÃO DESLIZANTE LATERAL + BOING NOS BOTÕES
+        // =========================================================
+        let slideAtual = 0;
+        const slidesViewport = document.getElementById('slides-viewport');
+        const slidesTrack = document.getElementById('slides-track');
+        const paineis = document.querySelectorAll('.slide-panel');
+        const navPills = document.querySelectorAll('.nav-pill');
+        const totalSlides = paineis.length;
+        const btnPrevSlide = document.getElementById('btn-prev-slide');
+        const btnNextSlide = document.getElementById('btn-next-slide');
+        const pageDots = document.querySelectorAll('#page-dots-bar .page-dot');
+        let slideTransitionTimeout = null;
+
+        const iconesPagina = {
+            matches: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7l3 2.2-1.1 3.5h-3.8L9 9.2 12 7z"/></svg>',
+            table: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>',
+            teams: '<svg class="w-full h-full" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 5-3.5 8.5-7 9-3.5-.5-7-4-7-9V7l7-4z"/></svg>'
+        };
+
+        document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
+            const textoOriginal = pill.textContent.trim();
+            if (!textoOriginal) return;
+
+            const iconKey = pill.dataset.icon || 'matches';
+            const iconWrap = document.createElement('span');
+            iconWrap.className = 'nav-static-icon inline-flex items-center justify-center';
+            iconWrap.innerHTML = iconesPagina[iconKey] || iconesPagina.matches;
+
+            const labelWrap = document.createElement('span');
+            labelWrap.className = 'nav-expand-label';
+
+            [...textoOriginal].forEach(char => {
+                const span = document.createElement('span');
+                span.className = 'nav-letter';
+                span.textContent = char === ' ' ? '\u00A0' : char;
+                labelWrap.appendChild(span);
+            });
+
+            pill.textContent = '';
+            pill.appendChild(iconWrap);
+            pill.appendChild(labelWrap);
+        });
+
+        function calcularLargurasNavPills() {
+            const mobile = isTelaCelular();
+            document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
+                const iconEl = pill.querySelector('.nav-static-icon');
+                const labelEl = pill.querySelector('.nav-expand-label');
+                if (!iconEl || !labelEl) return;
+
+                const prevMax = labelEl.style.maxWidth;
+                labelEl.style.maxWidth = 'none';
+                const labelWidth = Math.ceil(labelEl.scrollWidth);
+                labelEl.style.maxWidth = prevMax;
+
+                const basePx = mobile
+                    ? (16 + 19.2 + 6.7 + 17.6 + 4)
+                    : (14 + 16 + 7.2 + 15.2 + 3);
+                const totalPx = Math.ceil(basePx + labelWidth);
+                pill.style.setProperty('--pill-expanded-w', `${totalPx}px`);
+            });
+        }
+
+        calcularLargurasNavPills();
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(calcularLargurasNavPills);
+        }
+        window.addEventListener('resize', calcularLargurasNavPills);
+
+        function expandirBotaoTopo(pillAtivo) {
+            document.querySelectorAll('#glass-header nav .nav-pill').forEach(pill => {
+                if (pill === pillAtivo) {
+                    pill.classList.add('nav-expanded');
+                } else {
+                    pill.classList.remove('nav-expanded');
+                }
+            });
+        }
+
+        function animarLetrasDoBotao(pill) {
+            expandirBotaoTopo(pill);
+            if (isTelaCelular()) return;
+
+            const letras = pill.querySelectorAll('.nav-letter');
+            letras.forEach((letra, idx) => {
+                setTimeout(() => {
+                    letra.classList.add('letter-pop');
+                    setTimeout(() => {
+                        letra.classList.remove('letter-pop');
+                    }, 280);
+                }, idx * 24);
+            });
+        }
+
+        function animarLogoBoing() {
+            const brandPillTitle = document.getElementById('brand-pill-title');
+            if (!brandPillTitle) return;
+            brandPillTitle.classList.remove('brand-title-pop');
+            void brandPillTitle.offsetWidth;
+            brandPillTitle.classList.add('brand-title-pop');
+            setTimeout(() => {
+                brandPillTitle.classList.remove('brand-title-pop');
+            }, 620);
+        }
+
+        function atualizarSetasPagina() {
+            if (btnPrevSlide) {
+                btnPrevSlide.classList.toggle('is-disabled', slideAtual <= 0);
+                btnPrevSlide.setAttribute('aria-disabled', slideAtual <= 0 ? 'true' : 'false');
+            }
+            if (btnNextSlide) {
+                btnNextSlide.classList.toggle('is-disabled', slideAtual >= totalSlides - 1);
+                btnNextSlide.setAttribute('aria-disabled', slideAtual >= totalSlides - 1 ? 'true' : 'false');
+            }
+            pageDots.forEach((dot, idx) => {
+                dot.classList.toggle('is-active', idx === slideAtual);
+            });
+        }
+
+        function irParaSlide(indice) {
+            if (indice < 0 || indice >= totalSlides || indice === slideAtual) return;
+            slideAtual = indice;
+
+            clearTimeout(slideTransitionTimeout);
+            pulsarRefracaoVidroTopo();
+            atualizarSetasPagina();
+
+            paineis.forEach((painel, idx) => {
+                if (idx === indice) {
+                    painel.classList.remove('inactive-panel');
+                    painel.classList.remove('g-enter');
+                    void painel.offsetWidth;
+                    painel.classList.add('g-enter');
+                }
+            });
+
+            slidesTrack.style.transform = `translate3d(-${indice * (100 / totalSlides)}%, 0, 0)`;
+
+            navPills.forEach(pill => {
+                const targetSlide = parseInt(pill.dataset.slide, 10);
+                if (pill.closest('nav')) {
+                    if (targetSlide === indice) {
+                        pill.classList.remove('liquid-glass');
+                        pill.classList.add('liquid-glass-active');
+                        pill.classList.add('nav-expanded');
+                    } else {
+                        pill.classList.remove('liquid-glass-active');
+                        pill.classList.add('liquid-glass');
+                        pill.classList.remove('nav-expanded');
+                    }
+                }
+            });
+
+            // Ao abrir a aba Tabela (slide 1), anima as subidas e toca "pilim!"
+            if (indice === 1) {
+                setTimeout(() => {
+                    dispararEfeitoSubidaTabela();
+                }, 220);
+            }
+
+            if (window.scrollY > 8) {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            const duracao = isTelaCelular() ? 570 : 860;
+            slideTransitionTimeout = setTimeout(() => {
+                paineis.forEach((painel, idx) => {
+                    if (idx !== slideAtual) {
+                        painel.classList.add('inactive-panel');
+                    }
+                });
+            }, duracao);
+        }
+
+        navPills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                if (pill.id === 'brand-pill') {
+                    animarLogoBoing();
+                }
+                const destino = parseInt(pill.dataset.slide, 10);
+                if (!isNaN(destino)) {
+                    const botaoNavCorrespondente = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNavCorrespondente) {
+                        animarLetrasDoBotao(botaoNavCorrespondente);
+                    }
+                    irParaSlide(destino);
+                }
+            });
+        });
+
+        // Botão de sino no topo: leva para a tabela e dispara o efeito "Pilim"
+        const btnTestPilim = document.getElementById('btn-test-pilim');
+        if (btnTestPilim) {
+            btnTestPilim.addEventListener('click', () => {
+                if (slideAtual !== 1) {
+                    const botaoTabela = document.querySelector('#glass-header nav .nav-pill[data-slide="1"]');
+                    if (botaoTabela) animarLetrasDoBotao(botaoTabela);
+                    irParaSlide(1);
+                } else {
+                    dispararEfeitoSubidaTabela();
+                }
+            });
+        }
+
+        pageDots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                const destino = parseInt(dot.dataset.slide, 10);
+                if (!isNaN(destino)) {
+                    const botaoNavCorrespondente = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNavCorrespondente) {
+                        animarLetrasDoBotao(botaoNavCorrespondente);
+                    }
+                    irParaSlide(destino);
+                }
+            });
+        });
+
+        if (btnPrevSlide) {
+            btnPrevSlide.addEventListener('click', () => {
+                if (slideAtual > 0) {
+                    const destino = slideAtual - 1;
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasDoBotao(botaoNav);
+                    irParaSlide(destino);
+                }
+            });
+        }
+
+        if (btnNextSlide) {
+            btnNextSlide.addEventListener('click', () => {
+                if (slideAtual < totalSlides - 1) {
+                    const destino = slideAtual + 1;
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasDoBotao(botaoNav);
+                    irParaSlide(destino);
+                }
+            });
+        }
+
+        // Navegação por deslize (swipe) horizontal no celular
+        let toqueInicioX = 0;
+        let toqueInicioY = 0;
+
+        slidesViewport.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            toqueInicioX = e.touches[0].clientX;
+            toqueInicioY = e.touches[0].clientY;
+        }, { passive: true });
+
+        slidesViewport.addEventListener('touchend', (e) => {
+            if (!e.changedTouches || e.changedTouches.length !== 1) return;
+            const deltaX = e.changedTouches[0].clientX - toqueInicioX;
+            const deltaY = e.changedTouches[0].clientY - toqueInicioY;
+
+            if (Math.abs(deltaX) > 55 && Math.abs(deltaX) > Math.abs(deltaY) * 1.4) {
+                let destino = null;
+                if (deltaX < 0 && slideAtual < totalSlides - 1) {
+                    destino = slideAtual + 1;
+                } else if (deltaX > 0 && slideAtual > 0) {
+                    destino = slideAtual - 1;
+                }
+                if (destino !== null) {
+                    const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                    if (botaoNav) animarLetrasDoBotao(botaoNav);
+                    irParaSlide(destino);
+                }
+            }
+        }, { passive: true });
+
+        document.addEventListener('keydown', (e) => {
+            if (
+                e.altKey || e.ctrlKey || e.metaKey || e.shiftKey ||
+                ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) ||
+                e.target.isContentEditable
+            ) {
+                return;
+            }
+            if (e.key === 'ArrowLeft' && slideAtual > 0) {
+                e.preventDefault();
+                const destino = slideAtual - 1;
+                const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                if (botaoNav) animarLetrasDoBotao(botaoNav);
+                irParaSlide(destino);
+            } else if (e.key === 'ArrowRight' && slideAtual < totalSlides - 1) {
+                e.preventDefault();
+                const destino = slideAtual + 1;
+                const botaoNav = document.querySelector(`#glass-header nav .nav-pill[data-slide="${destino}"]`);
+                if (botaoNav) animarLetrasDoBotao(botaoNav);
+                irParaSlide(destino);
+            }
+        });
+
+        atualizarSetasPagina();
+
+        // =========================================================
+        // 6. NOTIFICAÇÕES TOAST
+        // =========================================================
+        function mostrarToast(mensagem) {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = 'bg-g-container border-2 border-g-outline text-g-text px-4 py-3 rounded-full shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-g-sage shrink-0"></span><span>${mensagem}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3400);
+        }
+
+        // =========================================================
+        // 7. ANIMAÇÃO DE ENTRADA DA BARRA DE NAVEGAÇÃO (BOING)
+        // =========================================================
+        const headerNavGroup = document.getElementById('header-nav-group');
+
+        animarLogoBoing();
+
+        if (headerNavGroup) {
+            const pillsTopo = [...headerNavGroup.querySelectorAll('.nav-pill')];
+            const ordemOutros = [...pillsTopo]
+                .filter(pill => parseInt(pill.dataset.slide, 10) !== 0)
+                .sort((a, b) => parseInt(b.dataset.slide, 10) - parseInt(a.dataset.slide, 10));
+
+            setTimeout(() => {
+                const passoExpansaoMs = 150;
+                const pausaAbertaMs = 460;
+                const passoRecolhimentoMs = 100;
+
+                const pillAtivo = pillsTopo.find(p => parseInt(p.dataset.slide, 10) === slideAtual);
+                if (pillAtivo) pillAtivo.classList.add('nav-expanded');
+
+                ordemOutros.forEach((pill, idx) => {
+                    setTimeout(() => {
+                        pill.classList.add('nav-expanded');
+                    }, idx * passoExpansaoMs);
+                });
+
+                const inicioRecolhimentoMs = (ordemOutros.length - 1) * passoExpansaoMs + pausaAbertaMs;
+
+                ordemOutros.forEach((pill, idx) => {
+                    setTimeout(() => {
+                        if (parseInt(pill.dataset.slide, 10) !== slideAtual) {
+                            pill.classList.remove('nav-expanded');
+                        }
+                    }, inicioRecolhimentoMs + idx * passoRecolhimentoMs);
+                });
+            }, 520);
+        }
+    </script>
+</body>
+</html>
